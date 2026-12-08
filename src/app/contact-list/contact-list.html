@@ -1,0 +1,10 @@
+<mat-list>
+@for(contact of contacts$ | async; track contact.id) {
+  <mat-list-item>
+    <span matListItemTitle>{{ contact.firstName }} {{contact.lastName}}</span>
+    <span matListItemLine>{{ contact.email }}</span>
+  </mat-list-item>
+} @empty {
+  <p>No contacts</p>
+}
+</mat-list>
