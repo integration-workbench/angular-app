@@ -1,5 +1,13 @@
+<div class="container">
+  <div class="d-flex gap-2">
+    <button id="importHubSpot" (click)="importHubSpot()" [disabled]="isLoading()" class="btn">Import HubSpot</button>
+    <button id="importSalesforce" (click)="importSalesforce()" [disabled]="isLoading()" class="btn">Import Salesforce</button>
+  </div>
+</div>
+
+
 <mat-list>
-@for(contact of contacts$ | async; track contact.id) {
+@for(contact of contacts(); track contact.id) {
   <mat-list-item>
     <span matListItemTitle>{{ contact.firstName }} {{contact.lastName}}</span>
     <span matListItemLine>{{ contact.email }}</span>
