@@ -16,6 +16,8 @@ import {
 } from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 
+type Theme = 'slate' | 'warm' | 'dark';
+
 @Component({
   imports: [
     MatListModule,
@@ -36,6 +38,12 @@ import {MatPaginator} from '@angular/material/paginator';
   templateUrl: './contact-list.html',
 })
 export class ContactListComponent {
+  readonly theme = signal<Theme>('slate');
+  private readonly nextTheme: Record<Theme, Theme> = {
+    slate: 'warm',
+    warm: 'dark',
+    dark: 'slate',
+  };
   private contactService = inject(ContactService);
   displayedColumns: string[] = ['id', 'name', 'email'];
 
@@ -44,34 +52,38 @@ export class ContactListComponent {
   isLoading = signal(false);
   contactPage = signal<ContactResponse | null>(null);
 
-  ngOnInit() {
-    this.loadPage(0 ,5);
+  ngOnInit(): void {
+    this.loadPage(0, 5);
   }
 
   loadPage(pageIndex: number, pageSize: number): void {
     this.isLoading.set(true);
-    this.contactService.getContacts().pipe(finalize(() => this.isLoading.set(false)))
+    this.contactService.getContacts(pageIndex, pageSize).pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (result: ContactResponse) => this.contactPage.set(result),
         error: (error: Error) => console.error('Initial load failed: ', error)
       });
   }
 
-  importHubSpot() {
+  importHubSpot(): void {
     this.isLoading.set(true);
     this.importContactsByCrm('HUBSPOT');
   }
 
-  importSalesforce() {
+  importSalesforce(): void {
     this.isLoading.set(true);
     this.importContactsByCrm('SALESFORCE');
   }
 
-  private importContactsByCrm(source: string) {
+  private importContactsByCrm(source: string): void {
     this.contactService.importContacts(source).pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (result: ContactResponse) => this.contactPage.set(result),
         error: (error: Error) => console.error('Import refresh failed: ', error)
       });
+  }
+
+  cycleTheme(): void {
+    this.theme.update(current => this.nextTheme[current]);
   }
 }

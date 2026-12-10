@@ -1,0 +1,118 @@
+:host {
+  display: block;
+  padding: clamp(16px, 4vw, 48px);
+}
+
+.contacts-card {
+  color-scheme: light;
+  --surface: #fff;
+  --text: #202b3c;
+  --accent: #3730a3;
+  --table-header: #eef2ff;
+  --divider: #dee5ef;
+  --hover: #f5f7ff;
+  --row-height: 48px;
+
+  max-width: 1120px;
+  margin-inline: auto;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}
+
+.contacts-card[data-theme="warm"] {
+  --surface: #fffcf8;
+  --text: #342721;
+  --accent: #8b341b;
+  --table-header: #f8e8dd;
+  --divider: #e8d7cb;
+  --hover: #fbf2eb;
+}
+
+.contacts-card[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #182430;
+  --text: #e6f2fb;
+  --accent: #92ddff;
+  --table-header: #293948;
+  --divider: #3b4c5b;
+  --hover: #223342;
+  --row-height: 40px;
+}
+
+.contacts-toolbar,
+.contacts-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.contacts-toolbar {
+  justify-content: space-between;
+  padding: 20px 24px;
+}
+
+.contacts-toolbar h1 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.contacts-actions .btn {
+  padding: 8px 14px;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.contacts-actions .btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.contacts-actions .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.contacts-table {
+  overflow-x: auto;
+}
+
+.contacts-card table[mat-table],
+.contacts-card mat-paginator {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.contacts-card th[mat-header-cell] {
+  color: var(--text);
+  background: var(--table-header);
+  font-weight: 700;
+}
+
+.contacts-card td[mat-cell] {
+  color: var(--text);
+}
+
+.contacts-card th[mat-header-cell],
+.contacts-card td[mat-cell] {
+  border-bottom-color: var(--divider);
+}
+
+.contacts-card tr[mat-row] {
+  height: var(--row-height);
+}
+
+.contacts-card tr[mat-row]:hover {
+  background: var(--hover);
+}
+
+.contacts-card mat-paginator {
+  border-top: 1px solid var(--divider);
+}
