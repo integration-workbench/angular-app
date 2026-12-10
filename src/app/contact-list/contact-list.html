@@ -1,18 +1,39 @@
 <div class="container">
   <div class="d-flex gap-2">
     <button id="importHubSpot" (click)="importHubSpot()" [disabled]="isLoading()" class="btn">Import HubSpot</button>
-    <button id="importSalesforce" (click)="importSalesforce()" [disabled]="isLoading()" class="btn">Import Salesforce</button>
+    <button id="importSalesforce" (click)="importSalesforce()" [disabled]="isLoading()" class="btn">Import Salesforce
+    </button>
   </div>
 </div>
 
+<div class="mat-shadow-2">
+  <table mat-table [dataSource]="contactPage()?.contacts ?? []">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef> Id</th>
+      <td mat-cell *matCellDef="let contact"> {{ contact.id }}</td>
+    </ng-container>
 
-<mat-list>
-@for(contact of contacts(); track contact.id) {
-  <mat-list-item>
-    <span matListItemTitle>{{ contact.firstName }} {{contact.lastName}}</span>
-    <span matListItemLine>{{ contact.email }}</span>
-  </mat-list-item>
-} @empty {
-  <p>No contacts</p>
-}
-</mat-list>
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef> Name</th>
+      <td mat-cell *matCellDef="let contact"> {{ contact.firstName }} {{ contact.lastName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef> Email</th>
+      <td mat-cell *matCellDef="let contact"> {{ contact.email }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+
+  <mat-paginator
+    [length]="contactPage()?.length ?? 0"
+    [pageIndex]="contactPage()?.length ?? 0"
+    [pageSize]="contactPage()?.pageSize ?? 5"
+    [pageSizeOptions]="[5, 10, 25]"
+    (page)="loadPage($event.pageIndex, $event.pageSize)"
+    showFirstLastButtons
+    aria-label="Select page of Contacts">
+
+  </mat-paginator>
+</div>

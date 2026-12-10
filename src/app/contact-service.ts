@@ -7,15 +7,16 @@ import {Contact, ContactResponse} from './contacts';
 export class ContactService {
   private http = inject(HttpClient);
 
-  getContacts(): Observable<Contact[]> {
-    return this.http.get<ContactResponse>("/contacts").pipe(
-      map(response => {
-        return response.contacts;
-      })
-    );
+  getContacts(pageIndex = 0, pageSize = 5): Observable<ContactResponse> {
+    return this.http.get<ContactResponse>("/contacts", {
+      params: {
+        page: pageIndex,
+        size: pageSize,
+      }
+    });
   }
 
-  importHubSpot(source: string) {
+  importContacts(source: string) {
     return this.http.post("/contacts/imports", null, {
       params: {source}
     }).pipe(
