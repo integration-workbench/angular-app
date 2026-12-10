@@ -1,22 +1,26 @@
 # Integration Workbench · Angular app
 
-This is the Angular frontend for Integration Workbench. It currently shows a basic Contacts page. Sign-in, contact browsing, and editing will connect to Record Service as the app develops.
+Angular 22 frontend for Integration Workbench. The Contacts screen displays records stored in Record Service and lets you import contacts from HubSpot or Salesforce.
 
-## Requirements
-
-- Node.js 24 LTS, version 24.15.0 or newer in the 24.x series
-- npm, included with Node.js
+- Browse contact IDs, names, and email addresses in an Angular Material table with server-side pagination.
+- Trigger an import from either CRM and see the contacts table refresh after it succeeds.
+- Switch the Contacts screen between Slate, Warm, and Dark themes.
 
 ## Run locally
 
-Open a terminal in the project folder and run:
+Use Node.js 24 LTS (24.15.0 or newer in the 24.x series) and npm.
 
-```sh
-npm ci
-npm start
-```
+1. Start Record Service and its MySQL database. The API defaults to port `8081`. [Record Service setup](https://github.com/integration-workbench/record-service#local-setup)
+2. From the Angular app repository, run:
 
-Open [http://localhost:4200](http://localhost:4200). The starter page runs on its own, so you can open it without starting the backend services.
+   ```sh
+   npm ci
+   npm start
+   ```
+
+3. Open [http://localhost:4200](http://localhost:4200). The Angular dev server proxies `/contacts` and `/contacts/imports` to Record Service.
+
+To try the import buttons, also start CRM Integration Service on port `8080` and configure the CRM accounts and corresponding Record Service connection records. [CRM Integration Service setup](https://github.com/integration-workbench/crm-integration-service#local-configuration) · [Import prerequisites](https://github.com/integration-workbench/record-service#import-contacts)
 
 ## Build
 
@@ -25,3 +29,5 @@ npm run build
 ```
 
 The build output is in `dist/`.
+
+[Integration Workbench overview](https://github.com/integration-workbench)
