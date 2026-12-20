@@ -40,6 +40,8 @@ body {
 .contacts-card {
   @include mat.button-overrides((
     text-label-text-color: var(--accent),
+    outlined-label-text-color: var(--accent),
+    outlined-outline-color: var(--accent),
   ));
 }
 

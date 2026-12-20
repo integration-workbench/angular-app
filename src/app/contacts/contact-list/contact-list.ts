@@ -31,7 +31,7 @@ import {
 } from '@angular/forms';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
-type Theme = 'slate' | 'warm' | 'dark';
+type Theme = 'light' | 'dark';
 
 function atLeastOneField(group: AbstractControl): ValidationErrors | null {
   const {firstName, lastName, email} = group.value;
@@ -60,16 +60,12 @@ function atLeastOneField(group: AbstractControl): ValidationErrors | null {
     MatProgressSpinner,
   ],
   selector: 'contact-list',
+  host: {'[attr.data-theme]': 'theme()'},
   styleUrl: './contact-list.css',
   templateUrl: './contact-list.html',
 })
 export class ContactListComponent {
-  readonly theme = signal<Theme>('slate');
-  private readonly nextTheme: Record<Theme, Theme> = {
-    slate: 'warm',
-    warm: 'dark',
-    dark: 'slate',
-  };
+  readonly theme = signal<Theme>('light');
   private contactService = inject(ContactService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
@@ -171,8 +167,8 @@ export class ContactListComponent {
     this.importContactsByCrm('SALESFORCE');
   }
 
-  cycleTheme(): void {
-    this.theme.update(current => this.nextTheme[current]);
+  toggleTheme(): void {
+    this.theme.update(current => current === 'light' ? 'dark' : 'light');
   }
 
 

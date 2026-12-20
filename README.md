@@ -6,7 +6,7 @@ Angular 22 frontend for Integration Workbench. The Contacts screen displays reco
 - Browse contact IDs, names, and email addresses in an Angular Material table with server-side pagination.
 - Edit a contact's name and email in the table, with validation and a warning if the contact changed since it was loaded. Edits are saved in Record Service only and are not sent to the CRMs.
 - Trigger an import from either CRM and see the contacts table refresh after it succeeds.
-- Switch the Contacts screen between Slate, Warm, and Dark themes.
+- Switch the Contacts screen between light and dark themes.
 
 ## Run locally
 
