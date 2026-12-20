@@ -72,6 +72,22 @@ describe('ContactListComponent', () => {
 
       expect(service.getContacts).toHaveBeenLastCalledWith(1, 5);
     });
+
+    it('shows an error when a page fails to load, and retries that same page', async() => {
+      // Fails once; later calls go back to the successful response from beforeEach
+      service.getContacts.mockReturnValueOnce(throwError(() => new HttpErrorResponse({status: 500})));
+      page.querySelector<HTMLButtonElement>('button[aria-label="Next page"]')!.click();
+      await fixture.whenStable();
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('Could not load contacts');
+
+      await click('Retry');
+
+      expect(service.getContacts).toHaveBeenCalledTimes(3); // first load, failed page, retry
+      expect(service.getContacts).toHaveBeenLastCalledWith(1, 5);
+      expect(page.querySelector('[role="alert"]')).toBeNull();
+      expect(rowText(0)).toContain('Ada');
+    })
   });
 
   describe('editing', () => {
