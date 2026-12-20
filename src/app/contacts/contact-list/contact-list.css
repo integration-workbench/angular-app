@@ -43,6 +43,11 @@
   --row-height: 40px;
 }
 
+.contacts-card tr.editing-row td[mat-cell] {
+  vertical-align: baseline;
+  padding-block: 8px;
+}
+
 .contacts-toolbar,
 .contacts-actions {
   display: flex;
@@ -116,3 +121,17 @@
 .contacts-card mat-paginator {
   border-top: 1px solid var(--divider);
 }
+
+.contacts-table table[mat-table] {
+  width: 100%;
+}
+
+.mat-column-id { width: 5rem; }
+.mat-column-email { width: 36%; }
+.mat-column-actions { width: 11rem; }
+
+.contact-edit-field {
+  display: flex;
+  width: 100%;
+}
+
