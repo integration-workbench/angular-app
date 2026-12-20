@@ -36,3 +36,25 @@ body {
   margin: 0;
   height: 100%;
 }
+
+.contacts-card {
+  @include mat.button-overrides((
+    text-label-text-color: var(--accent),
+  ));
+}
+
+.contact-edit-field {
+  @include mat.theme((density: -4));
+  @include mat.form-field-overrides((
+    container-text-size: var(--mat-sys-body-medium-size),
+  ));
+  margin-inline-start: -8px;
+
+  .mat-mdc-text-field-wrapper {
+    padding-inline-start: 8px;
+  }
+
+  .mat-mdc-form-field-error-wrapper {
+    padding-inline: 8px;
+  }
+}

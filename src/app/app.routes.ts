@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import {ContactListComponent} from './contact-list/contact-list';
+import {ContactListComponent} from './contacts/contact-list/contact-list';
 
 export const routes: Routes = [
   {

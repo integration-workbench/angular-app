@@ -1,8 +1,9 @@
 # Integration Workbench · Angular app
 
-Angular 22 frontend for Integration Workbench. The Contacts screen displays records stored in Record Service and lets you import contacts from HubSpot or Salesforce.
+Angular 22 frontend for Integration Workbench. The Contacts screen displays records stored in Record Service and lets you edit them or import contacts from HubSpot or Salesforce.
 
 - Browse contact IDs, names, and email addresses in an Angular Material table with server-side pagination.
+- Edit a contact's name and email in the table, with validation and a warning if the contact changed since it was loaded. Edits are saved in Record Service only and are not sent to the CRMs.
 - Trigger an import from either CRM and see the contacts table refresh after it succeeds.
 - Switch the Contacts screen between Slate, Warm, and Dark themes.
 
@@ -29,5 +30,13 @@ npm run build
 ```
 
 The build output is in `dist/`.
+
+## Test
+
+```sh
+npm test
+```
+
+This runs the unit tests with Vitest and reruns them when files change. To run them once, use `npm test -- --watch=false`.
 
 [Integration Workbench overview](https://github.com/integration-workbench)
