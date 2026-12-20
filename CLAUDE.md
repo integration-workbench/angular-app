@@ -4,8 +4,8 @@ Angular 22 frontend for Integration Workbench. The Contacts screen shows records
 
 ## Layout
 
-- `src/app/contact-list`: the Contacts screen (component, template, styles).
-- `src/app/contact-service.ts` and `contacts.ts`: API calls and contact types.
+- `src/app/contacts/contact-list`: the Contacts screen (component, template, styles).
+- `src/app/contacts/contact-service.ts` and `contact.ts`: API calls and contact types.
 - `proxy.conf.json` proxies `/contacts` and `/contacts/imports` to Record Service on port 8081 for local development. `proxy.compose.conf.json` does the same inside Docker Compose.
 
 ## Commands
