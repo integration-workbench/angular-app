@@ -237,4 +237,16 @@ describe('ContactListComponent', () => {
       expect(input('First Name').value).toBe('Grace');
     });
   });
+
+  describe('theme', () => {
+    it('switches the whole page between light and dark when the theme button is clicked', async () => {
+      expect(page.getAttribute('data-theme')).toBe('light');
+
+      await click('Theme: light');
+      expect(page.getAttribute('data-theme')).toBe('dark');
+
+      await click('Theme: dark');
+      expect(page.getAttribute('data-theme')).toBe('light');
+    });
+  });
 });

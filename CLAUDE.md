@@ -1,6 +1,6 @@
 # Angular app
 
-Angular 22 frontend for Integration Workbench. The Contacts screen shows records stored in [record-service](../record-service) in an Angular Material table with server-side pagination, and triggers HubSpot and Salesforce imports. Three themes: Slate, Warm and Dark.
+Angular 22 frontend for Integration Workbench. The Contacts screen shows records stored in [record-service](../record-service) in an Angular Material table with server-side pagination, and triggers HubSpot and Salesforce imports. Two themes: light and dark.
 
 ## Layout
 
