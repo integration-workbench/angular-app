@@ -13,82 +13,98 @@
   </header>
 
   <div class="contacts-table">
-    <form [formGroup]="editForm" (ngSubmit)="saveEdit()">
-      <table mat-table fixedLayout [dataSource]="contactPage()?.contacts ?? []">
-        <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef> Id</th>
-          <td mat-cell *matCellDef="let contact"> {{ contact.id }}</td>
-        </ng-container>
+    @if (isLoading()) {
+      <div class="loading-overlay">
+        <mat-spinner diameter="40" aria-label="Loading contacts"></mat-spinner>
+      </div>
+    }
+    @if (loadFailed()) {
+      <div class="table-message" role="alert">
+        <p>Could not load contacts.</p>
+        <button mat-button class="btn" type="button" (click)="retryLoad()">Retry</button>
+      </div>
+    } @else if (contactPage()?.length === 0) {
+      <p class="table-message">No contacts yet. Import some from HubSpot or Salesforce.</p>
+    } @else {
+      <form [formGroup]="editForm" (ngSubmit)="saveEdit()">
+        <table mat-table fixedLayout [dataSource]="contactPage()?.contacts ?? []">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> Id</th>
+            <td mat-cell *matCellDef="let contact"> {{ contact.id }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="firstName">
-          <th mat-header-cell *matHeaderCellDef>First Name</th>
-          <td mat-cell *matCellDef="let contact">
-            @if (editingContact()?.id === contact.id) {
-              <mat-form-field class="contact-edit-field" appearance="outline" subscriptSizing="dynamic">
-                <input matInput name="firstName" aria-label="First Name"
-                       type="text" [formControl]="editForm.controls.firstName">
-                <mat-error>Use 50 characters or fewer</mat-error>
-              </mat-form-field>
-            } @else {
-              {{ contact.firstName }}
-            }
-          </td>
-        </ng-container>
-
-
-        <ng-container matColumnDef="lastName">
-          <th mat-header-cell *matHeaderCellDef>Last Name</th>
-          <td mat-cell *matCellDef="let contact">
-            @if (editingContact()?.id === contact.id) {
-              <mat-form-field class="contact-edit-field" appearance="outline" subscriptSizing="dynamic">
-                <input matInput name="lastName" type="text" aria-label="Last Name" [formControl]="editForm.controls.lastName">
-                <mat-error>Use 80 characters or fewer</mat-error>
-              </mat-form-field>
-            } @else {
-              {{ contact.lastName }}
-            }
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="email">
-          <th mat-header-cell *matHeaderCellDef> Email</th>
-          <td mat-cell *matCellDef="let contact">
-            @if (editingContact()?.id === contact.id) {
-              <mat-form-field class="contact-edit-field" appearance="outline" subscriptSizing="dynamic">
-                <input matInput name="email" aria-label="Email" type="email" [formControl]="editForm.controls.email">
-                <mat-error>Enter a valid email</mat-error>
-              </mat-form-field>
-            } @else {
-              {{ contact.email }}
-            }
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Actions</th>
-          <td mat-cell *matCellDef="let contact">
-            @if (editingContact()?.id === contact.id) {
-              <button mat-button class="btn" type="submit" [disabled]="isSaving()">Save</button>
-              <button mat-button class="btn" type="button" (click)="cancelEdit()">Cancel</button>
-              @if (editForm.touched && editForm.hasError('empty')) {
-                <p role="alert">Enter a first name, last name, or email</p>
+          <ng-container matColumnDef="firstName">
+            <th mat-header-cell *matHeaderCellDef>First Name</th>
+            <td mat-cell *matCellDef="let contact">
+              @if (editingContact()?.id === contact.id) {
+                <mat-form-field class="contact-edit-field" appearance="outline" subscriptSizing="dynamic">
+                  <input matInput name="firstName" aria-label="First Name"
+                         type="text" [formControl]="editForm.controls.firstName">
+                  <mat-error>Use 50 characters or fewer</mat-error>
+                </mat-form-field>
+              } @else {
+                {{ contact.firstName }}
               }
-            } @else {
-              <button mat-button class="btn" type="button" (click)="startEdit(contact)">Edit</button>
-            }
-          </td>
+            </td>
+          </ng-container>
 
-        </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          <ng-container matColumnDef="lastName">
+            <th mat-header-cell *matHeaderCellDef>Last Name</th>
+            <td mat-cell *matCellDef="let contact">
+              @if (editingContact()?.id === contact.id) {
+                <mat-form-field class="contact-edit-field" appearance="outline" subscriptSizing="dynamic">
+                  <input matInput name="lastName" type="text" aria-label="Last Name"
+                         [formControl]="editForm.controls.lastName">
+                  <mat-error>Use 80 characters or fewer</mat-error>
+                </mat-form-field>
+              } @else {
+                {{ contact.lastName }}
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef> Email</th>
+            <td mat-cell *matCellDef="let contact">
+              @if (editingContact()?.id === contact.id) {
+                <mat-form-field class="contact-edit-field" appearance="outline" subscriptSizing="dynamic">
+                  <input matInput name="email" aria-label="Email" type="email" [formControl]="editForm.controls.email">
+                  <mat-error>Enter a valid email</mat-error>
+                </mat-form-field>
+              } @else {
+                {{ contact.email }}
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let contact">
+              @if (editingContact()?.id === contact.id) {
+                <button mat-button class="btn" type="submit" [disabled]="isSaving()">Save</button>
+                <button mat-button class="btn" type="button" (click)="cancelEdit()">Cancel</button>
+                @if (editForm.touched && editForm.hasError('empty')) {
+                  <p role="alert">Enter a first name, last name, or email</p>
+                }
+              } @else {
+                <button mat-button class="btn" type="button" (click)="startEdit(contact)">Edit</button>
+              }
+            </td>
+
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"
               [class.editing-row]="editingContact()?.id === row.id"></tr>
-      </table>
-    </form>
+        </table>
+      </form>
+    }
   </div>
 
 
   <mat-paginator
+    [disabled]="isLoading()"
     [length]="contactPage()?.length ?? 0"
     [pageIndex]="contactPage()?.pageIndex ?? 0"
     [pageSize]="contactPage()?.pageSize ?? 5"

@@ -87,6 +87,8 @@
 
 .contacts-table {
   overflow-x: auto;
+  position: relative;
+  min-height: 240px;
 }
 
 .contacts-card table[mat-table],
@@ -133,5 +135,20 @@
 .contact-edit-field {
   display: flex;
   width: 100%;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  --mat-progress-spinner-active-indicator-color: var(--accent);
+}
+
+.table-message {
+  padding: 48px 24px;
+  text-align: center;
 }
 

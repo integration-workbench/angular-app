@@ -29,6 +29,7 @@ import {
   ValidationErrors,
   Validators
 } from '@angular/forms';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
 type Theme = 'slate' | 'warm' | 'dark';
 
@@ -56,6 +57,7 @@ function atLeastOneField(group: AbstractControl): ValidationErrors | null {
     MatTableModule,
     FormsModule,
     ReactiveFormsModule,
+    MatProgressSpinner,
   ],
   selector: 'contact-list',
   styleUrl: './contact-list.css',
@@ -82,6 +84,8 @@ export class ContactListComponent {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   isLoading = signal(false);
+  loadFailed = signal(false);
+  private lastRequest = {pageIndex: 0, pageSize: 5};
   isSaving = signal(false);
   contactPage = signal<ContactResponse | null>(null);
 
@@ -90,12 +94,21 @@ export class ContactListComponent {
   }
 
   loadPage(pageIndex: number, pageSize: number): void {
+    this.lastRequest = {pageIndex, pageSize};
+    this.loadFailed.set(false);
     this.isLoading.set(true);
     this.contactService.getContacts(pageIndex, pageSize).pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (result: ContactResponse) => this.contactPage.set(result),
-        error: (error: Error) => console.error('Initial load failed: ', error)
+        error: (error: Error) => {
+          console.error('Loading contacts failed: ', error);
+          this.loadFailed.set(true);
+        }
       });
+  }
+
+  retryLoad(): void {
+    this.loadPage(this.lastRequest.pageIndex, this.lastRequest.pageSize);
   }
 
   startEdit(contact: Contact): void {
@@ -166,7 +179,10 @@ export class ContactListComponent {
   private importContactsByCrm(source: string): void {
     this.contactService.importContacts(source).pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: (result: ContactResponse) => this.contactPage.set(result),
+        next: (result: ContactResponse) => {
+          this.loadFailed.set(false);
+          this.contactPage.set(result);
+        },
         error: (error: Error) => console.error('Import refresh failed: ', error)
       });
   }
