@@ -4,8 +4,9 @@ Angular 22 frontend for Integration Workbench. The Contacts screen displays reco
 
 - See when contacts are loading, when there are none yet, and when loading fails, with a Retry button.
 - Browse contact IDs, names, and email addresses in an Angular Material table with server-side pagination.
-- Edit a contact's name and email in the table, with validation and a warning if the contact changed since it was loaded. Edits are saved in Record Service only and are not sent to the CRMs.
-- Trigger an import from either CRM and see the contacts table refresh after it succeeds.
+- Edit a contact's name and email in the table, with validation. Edits are saved in Record Service only and are not sent to the CRMs.
+- If a contact changed since it was loaded, see a warning and keep your edits until you choose to replace them with the latest version.
+- Trigger an import from either CRM and see the contacts table refresh after it succeeds, or an error message if something goes wrong.
 - Switch the Contacts screen between light and dark themes.
 
 ## Run locally

@@ -7,6 +7,10 @@ import {Contact, ContactResponse} from './contact';
 export class ContactService {
   private http = inject(HttpClient);
 
+  getContact(id: number): Observable<Contact> {
+    return this.http.get<Contact>(`/contacts/${id}`);
+  }
+
   getContacts(pageIndex = 0, pageSize = 5): Observable<ContactResponse> {
     return this.http.get<ContactResponse>("/contacts", {
       params: {

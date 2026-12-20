@@ -56,4 +56,13 @@ describe('ContactService', () => {
     http.expectOne({method: 'GET', url: '/contacts?page=0&size=5'}).flush(firstPage);
     expect(result).toEqual(firstPage);
   });
+
+  it('requests a single contact by id', () => {
+    let result: Contact | undefined;
+    service.getContact(1).subscribe(contact => result = contact);
+
+    http.expectOne({method: 'GET', url: '/contacts/1'}).flush(ada);
+
+    expect(result).toEqual(ada);
+  });
 });

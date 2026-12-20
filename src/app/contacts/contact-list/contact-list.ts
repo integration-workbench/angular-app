@@ -30,6 +30,7 @@ import {
   Validators
 } from '@angular/forms';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatTooltip} from '@angular/material/tooltip';
 
 type Theme = 'light' | 'dark';
 
@@ -58,6 +59,7 @@ function atLeastOneField(group: AbstractControl): ValidationErrors | null {
     FormsModule,
     ReactiveFormsModule,
     MatProgressSpinner,
+    MatTooltip,
   ],
   selector: 'contact-list',
   host: {'[attr.data-theme]': 'theme()'},
@@ -83,6 +85,8 @@ export class ContactListComponent {
   loadFailed = signal(false);
   private lastRequest = {pageIndex: 0, pageSize: 5};
   isSaving = signal(false);
+  isLoadingLatest = signal(false);
+  protected readonly conflictedContact = signal<Contact | null>(null);
   contactPage = signal<ContactResponse | null>(null);
 
   ngOnInit(): void {
@@ -117,7 +121,7 @@ export class ContactListComponent {
   }
 
   saveEdit(): void {
-    if (this.isSaving()) return;
+    if (this.isSaving() || this.isLoadingLatest()) return;
 
     const editing = this.editingContact();
     if (!editing) return;
@@ -133,15 +137,7 @@ export class ContactListComponent {
       .pipe(finalize(() => this.isSaving.set(false)))
       .subscribe({
         next: savedContact => {
-          this.contactPage.update(page => {
-            if (!page) return page;
-
-            return {
-              ...page,
-              contacts: page.contacts.map(contact =>
-                contact.id === savedContact.id ? savedContact : contact),
-            };
-          });
+          this.replaceInPage(savedContact);
 
           if (this.editingContact() === editing) {
             this.cancelEdit();
@@ -149,12 +145,32 @@ export class ContactListComponent {
           this.snackBar.open('Contact saved locally', undefined, {duration: 3000});
         },
         error: (error: HttpErrorResponse) => {
+          if (error.status === 409) this.conflictedContact.set(editing);
           const message = error.status === 409
             ? 'This contact changed since you loaded it. Your edits are still here, but not saved.'
             : 'Could not save the contact. Your edits are still here, so you can try again.';
           this.snackBar.open(message, 'Dismiss');
         },
       });
+  }
+
+  loadLatest(): void {
+    const editing = this.editingContact();
+    if (!editing || this.isSaving() || this.isLoadingLatest()) return;
+
+    this.isLoadingLatest.set(true);
+    this.contactService.getContact(editing.id)
+      .pipe(finalize(() => this.isLoadingLatest.set(false)))
+      .subscribe({
+        next: latest => {
+          this.replaceInPage(latest);
+          // The user may have cancelled or opened another row meanwhile
+          if (this.editingContact() === editing) this.cancelEdit();
+          this.snackBar.dismiss();
+        },
+        error: () => this.snackBar.open(
+          'Could not load the latest version. Please try again', 'Dismiss'),
+      })
   }
 
   importHubSpot(): void {
@@ -179,7 +195,22 @@ export class ContactListComponent {
           this.loadFailed.set(false);
           this.contactPage.set(result);
         },
-        error: (error: Error) => console.error('Import refresh failed: ', error)
+        error: (error: Error) => {
+          const crm = source === 'HUBSPOT' ? 'HubSpot' : 'Salesforce';
+          this.snackBar.open(`Something went wrong with the ${crm} import. Please try again.`, 'Dismiss');
+        }
       });
+  }
+
+  private replaceInPage(updated: Contact): void {
+    this.contactPage.update(page => {
+      if (!page) return page;
+
+      return {
+        ...page,
+        contacts: page.contacts.map(contact =>
+          contact.id === updated.id ? updated : contact),
+      };
+    });
   }
 }

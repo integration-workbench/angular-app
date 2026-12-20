@@ -11,7 +11,7 @@ const alan: Contact = {id: 2, firstName: 'Alan', lastName: 'Turing', email: 'ala
 describe('ContactListComponent', () => {
   let fixture: ComponentFixture<ContactListComponent>;
   let page: HTMLElement;
-  const service = {getContacts: vi.fn(), updateContact: vi.fn()};
+  const service = {getContacts: vi.fn(), getContact: vi.fn(), updateContact: vi.fn(), importContacts: vi.fn()};
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -235,6 +235,57 @@ describe('ContactListComponent', () => {
 
       expect(toastText()).toContain(message);
       expect(input('First Name').value).toBe('Grace');
+    });
+  });
+
+  describe('version conflicts', () => {
+    const latest: Contact = {...ada, email: 'new@example.com', version: 4};
+
+    beforeEach(async () => {
+      service.updateContact.mockReturnValueOnce(throwError(() => new HttpErrorResponse({status: 409})));
+      await click('Edit');
+      await type('First Name', 'Grace');
+      await click('Save');
+    });
+
+    it('keeps the edits until the user loads the latest version, then saves', async () => {
+      expect(input('First Name').value).toBe('Grace');
+      expect(service.getContact).not.toHaveBeenCalled();
+
+      service.getContact.mockReturnValue(of(latest));
+      await click('Reload');
+      expect(service.getContact).toHaveBeenCalledWith(1);
+      expect(page.querySelectorAll('form input').length).toBe(0);
+      expect(rowText(0)).toContain('Ada');
+      expect(rowText(0)).toContain('new@example.com');
+
+      service.updateContact.mockReturnValueOnce(of({...latest, firstName: 'Grace', version: 5}));
+      await click('Edit');
+      await type('First Name', 'Grace');
+      await click('Save');
+      expect(service.updateContact).toHaveBeenLastCalledWith({...latest, firstName: 'Grace'}, 4);
+      expect(page.querySelectorAll('form input').length).toBe(0);
+    });
+
+    it('keeps the edits when the latest version fails to load', async () => {
+      service.getContact.mockReturnValue(throwError(() => new HttpErrorResponse({status: 500})));
+      await click('Reload');
+
+      expect(input('First Name').value).toBe('Grace');
+      expect(button('Reload').disabled).toBe(false);
+      await vi.waitFor(() =>
+        expect(document.body.textContent).toContain('Could not load the latest version'));
+    });
+  });
+
+  describe('importing', () => {
+    it('shows an error and enables the import buttons again after a failure', async () => {
+      service.importContacts.mockReturnValue(throwError(() => new HttpErrorResponse({status: 502})));
+      await click('Import HubSpot');
+
+      expect(toastText()).toContain('Something went wrong with the HubSpot import');
+      expect(button('Import HubSpot').disabled).toBe(false);
+      expect(button('Import Salesforce').disabled).toBe(false);
     });
   });
 
