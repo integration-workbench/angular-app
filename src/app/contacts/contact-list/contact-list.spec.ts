@@ -3,7 +3,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {of, Subject, throwError} from 'rxjs';
 import {ContactListComponent} from './contact-list';
 import {ContactService} from '../contact-service';
-import {Contact} from '../contact';
+import {Contact, ContactResponse} from '../contact';
 
 const ada: Contact = {id: 1, firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com', version: 3};
 const alan: Contact = {id: 2, firstName: 'Alan', lastName: 'Turing', email: 'alan@example.com', version: 0};
@@ -60,6 +60,35 @@ describe('ContactListComponent', () => {
   }
 
   describe('loading', () => {
+    it('shows a spinner during the first load, until the contacts arrive', async () => {
+      const response = new Subject<ContactResponse>(); // lets the test decide when the server replies
+      service.getContacts.mockReturnValueOnce(response);
+      // beforeEach has already finished a load, so start again with a new component
+      fixture = TestBed.createComponent(ContactListComponent);
+      page = fixture.nativeElement;
+      await fixture.whenStable();
+
+      expect(page.querySelector('mat-spinner')).not.toBeNull();
+      expect(page.textContent).not.toContain('No contacts yet');
+
+      response.next({contacts: [ada], length: 1, pageIndex: 0, pageSize: 5});
+      response.complete(); // finalize only runs once the request completes
+      await fixture.whenStable();
+
+      expect(page.querySelector('mat-spinner')).toBeNull();
+      expect(rowText(0)).toContain('Ada');
+    });
+
+    it('shows a message when there are no contacts', async () => {
+      service.getContacts.mockReturnValueOnce(of({contacts: [], length: 0, pageIndex: 0, pageSize: 5}));
+      fixture = TestBed.createComponent(ContactListComponent);
+      page = fixture.nativeElement;
+      await fixture.whenStable();
+
+      expect(page.textContent).toContain('No contacts yet');
+      expect(page.querySelector('table')).toBeNull();
+    });
+
     it('shows the first page of contacts', () => {
       expect(service.getContacts).toHaveBeenCalledWith(0, 5);
       expect(rowText(0)).toContain('Ada');
@@ -73,7 +102,7 @@ describe('ContactListComponent', () => {
       expect(service.getContacts).toHaveBeenLastCalledWith(1, 5);
     });
 
-    it('shows an error when a page fails to load, and retries that same page', async() => {
+    it('shows an error when a page fails to load, and retries that same page', async () => {
       // Fails once; later calls go back to the successful response from beforeEach
       service.getContacts.mockReturnValueOnce(throwError(() => new HttpErrorResponse({status: 500})));
       page.querySelector<HTMLButtonElement>('button[aria-label="Next page"]')!.click();
